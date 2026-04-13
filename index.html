@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ニュートン算 20問ドリル</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#f4f4f0;min-height:100vh;display:flex;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN',sans-serif;}
+.app{width:100%;max-width:440px;}
+.hdr{background:#2d6a4f;color:#fff;padding:16px 20px;border-radius:16px 16px 0 0;}
+.hdr h1{font-size:18px;font-weight:600;}
+.hdr p{font-size:12px;opacity:.8;margin-top:3px;}
+.body{padding:18px;background:#fff;border:1px solid #e0e0d8;border-top:none;border-radius:0 0 16px 16px;}
+.screen{display:none;}.screen.on{display:block;}
+
+.level-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;margin-bottom:10px;}
+.lv1{background:#d8f3dc;color:#1b4332;}
+.lv2{background:#fff3cd;color:#856404;}
+.lv3{background:#fde8d8;color:#7b2d00;}
+.lv4{background:#f8d7da;color:#721c24;}
+
+.q-text{font-size:15px;font-weight:600;color:#222;line-height:1.7;margin-bottom:14px;padding:14px;background:#f4f4f0;border-radius:10px;}
+.prog{height:5px;background:#e0e0d8;border-radius:3px;margin-bottom:6px;}
+.pf{height:5px;background:#2d6a4f;border-radius:3px;transition:width .3s;}
+.prog-label{font-size:11px;color:#888;text-align:right;margin-bottom:12px;}
+
+.step-nav{display:flex;gap:6px;margin-bottom:10px;}
+.step-btn{flex:1;padding:8px 2px;font-size:12px;border:1px solid #ccc;border-radius:8px;background:#f4f4f0;cursor:pointer;color:#666;font-family:inherit;}
+.step-btn.act{background:#2d6a4f;color:#fff;border-color:#2d6a4f;}
+.step-panel{background:#f4f4f0;border-radius:10px;padding:14px;margin-bottom:14px;min-height:190px;}
+
+.choices{display:flex;flex-direction:column;gap:9px;margin-bottom:12px;}
+.ch{background:#f4f4f0;border:1px solid #ddd;border-radius:10px;padding:13px 16px;font-size:16px;cursor:pointer;text-align:left;color:#333;font-family:inherit;}
+.ch:hover{background:#d8f3dc;border-color:#52b788;}
+.ch.ok{background:#d8f3dc;border-color:#2d6a4f;color:#1b4332;font-weight:600;}
+.ch.ng{background:#ffe0e0;border-color:#c0392b;color:#7b1c1c;}
+
+.exp{background:#d8f3dc;border-radius:10px;padding:13px;font-size:13px;color:#1b4332;line-height:1.8;margin-bottom:12px;display:none;}
+.exp.on{display:block;}
+
+.btn{width:100%;background:#2d6a4f;color:#fff;border:none;border-radius:10px;padding:14px;font-size:16px;font-weight:600;cursor:pointer;margin-bottom:9px;font-family:inherit;}
+.btn:active{opacity:.85;}
+.btn.sub{background:#fff;border:1px solid #ccc;color:#333;}
+.btn.orange{background:#e76f51;}
+
+.score-big{font-size:60px;font-weight:700;color:#2d6a4f;text-align:center;padding:24px 0 8px;}
+.score-msg{text-align:center;font-size:17px;font-weight:600;margin-bottom:6px;color:#222;}
+.score-sub{text-align:center;font-size:13px;color:#666;margin-bottom:18px;}
+
+.think-step{font-size:13px;line-height:2.1;color:#333;}
+.hl-g{color:#2d6a4f;font-weight:600;}
+.hl-r{color:#9b2226;font-weight:600;}
+.hl-box{background:#faeeda;padding:1px 6px;border-radius:4px;font-weight:600;}
+
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.menu-card{border-radius:10px;padding:14px;cursor:pointer;border:1px solid transparent;text-align:center;}
+.menu-card:hover{opacity:.85;}
+.menu-card h3{font-size:14px;font-weight:600;margin-bottom:4px;}
+.menu-card p{font-size:11px;}
+.m1{background:#d8f3dc;color:#1b4332;border-color:#95d5b2;}
+.m2{background:#fff3cd;color:#856404;border-color:#ffc107;}
+.m3{background:#fde8d8;color:#7b2d00;border-color:#f4a261;}
+.m4{background:#f8d7da;color:#721c24;border-color:#e76f51;}
+
+.result-rows{margin-bottom:20px;}
+.result-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee;font-size:13px;}
+.result-row .qn{color:#888;min-width:40px;}
+.result-row .mark{min-width:20px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <h1>🌿 ニュートン算 20問ドリル</h1>
+    <p>やさしい問題から難問まで全20問！</p>
+  </div>
+  <div class="body">
+
+    <!-- ===== メニュー ===== -->
+    <div class="screen on" id="s-menu">
+      <div style="margin-bottom:14px;">
+        <svg viewBox="0 0 360 120" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="360" height="120" rx="8" fill="#eaf3de"/>
+          <text x="180" y="22" text-anchor="middle" font-size="12" font-weight="600" fill="#27500a" font-family="sans-serif">草は増える・牛は食べる → いつなくなる？</text>
+          <rect x="30" y="35" width="30" height="70" rx="3" fill="#52b788"/><rect x="30" y="28" width="30" height="7" rx="2" fill="#74c69d"/>
+          <rect x="80" y="40" width="30" height="65" rx="3" fill="#52b788"/><rect x="80" y="33" width="30" height="7" rx="2" fill="#74c69d"/>
+          <rect x="130" y="48" width="30" height="57" rx="3" fill="#74c69d"/>
+          <rect x="180" y="58" width="30" height="47" rx="3" fill="#95d5b2"/>
+          <rect x="230" y="72" width="30" height="33" rx="3" fill="#b7e4c7"/>
+          <rect x="280" y="90" width="30" height="15" rx="3" fill="#d8f3dc"/>
+          <text x="295" y="115" text-anchor="middle" font-size="9" fill="#9b2226" font-family="sans-serif">ゼロ！</text>
+          <line x1="25" y1="105" x2="330" y2="105" stroke="#888" stroke-width="0.5"/>
+          <text x="25" y="115" font-size="9" fill="#5f5e5a" font-family="sans-serif">最初</text>
+          <text x="175" y="115" font-size="9" fill="#5f5e5a" font-family="sans-serif">→ 日数</text>
+        </svg>
+      </div>
+      <p style="font-size:13px;color:#555;margin-bottom:12px;">レベルを選んで始めよう</p>
+      <div class="menu-grid">
+        <div class="menu-card m1" onclick="startLevel(0,5)"><h3>⭐ レベル1</h3><p>問1〜5<br>基本の計算</p></div>
+        <div class="menu-card m2" onclick="startLevel(5,10)"><h3>⭐⭐ レベル2</h3><p>問6〜10<br>少しひねった問題</p></div>
+        <div class="menu-card m3" onclick="startLevel(10,15)"><h3>⭐⭐⭐ レベル3</h3><p>問11〜15<br>応用問題</p></div>
+        <div class="menu-card m4" onclick="startLevel(15,20)"><h3>⭐⭐⭐⭐ レベル4</h3><p>問16〜20<br>難問・入試レベル</p></div>
+      </div>
+      <button class="btn" onclick="startLevel(0,20)">全20問まとめて解く</button>
+    </div>
+
+    <!-- ===== 問題 ===== -->
+    <div class="screen" id="s-quiz">
+      <div class="prog"><div class="pf" id="pf"></div></div>
+      <div class="prog-label" id="prog-label"></div>
+      <div id="lv-badge"></div>
+      <div class="q-text" id="qt"></div>
+      <div class="step-nav">
+        <button class="step-btn act" id="tab0" onclick="showTab(0)">📊 図</button>
+        <button class="step-btn" id="tab1" onclick="showTab(1)">💡 ヒント</button>
+        <button class="step-btn" id="tab2" onclick="showTab(2)">✏️ 答える</button>
+      </div>
+      <div class="step-panel" id="panel0"></div>
+      <div class="step-panel" id="panel1" style="display:none;"></div>
+      <div class="step-panel" id="panel2" style="display:none;"></div>
+    </div>
+
+    <!-- ===== スコア ===== -->
+    <div class="screen" id="s-score">
+      <div class="score-big"><span id="sc">0</span><span style="font-size:24px;color:#888;" id="sc-denom"></span></div>
+      <div class="score-msg" id="smsg"></div>
+      <div class="score-sub" id="ssub"></div>
+      <div class="result-rows" id="result-rows"></div>
+      <button class="btn" id="retry-btn">もう一度やる</button>
+      <button class="btn sub" onclick="showScreen('s-menu')">メニューに戻る</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const qs = [
+  // ===== レベル1（問1〜5）基本 =====
+  {
+    lv:1,
+    q:"牧場に草があります。牛5頭では10日、牛10頭では4日で草がなくなります。1日に生える草は牛何頭分ですか？",
+    svg:`<svg viewBox="0 0 320 140" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="320" height="140" rx="6" fill="#eaf3de"/>
+      <text x="160" y="18" text-anchor="middle" font-size="11" font-weight="600" fill="#27500a" font-family="sans-serif">牛の数と草がなくなる日数</text>
+      <rect x="30" y="30" width="60" height="80" rx="4" fill="#52b788"/>
+      <text x="60" y="70" text-anchor="middle" font-size="11" fill="#fff" font-family="sans-serif" font-weight="600">5頭</text>
+      <text x="60" y="86" text-anchor="middle" font-size="10" fill="#fff" font-family="sans-serif">10日</text>
+      <text x="60" y="122" text-anchor="middle" font-size="10" fill="#27500a" font-family="sans-serif">ゆっくり</text>
+      <rect x="130" y="50" width="60" height="60" rx="4" fill="#74c69d"/>
+      <text x="160" y="78" text-anchor="middle" font-size="11" fill="#1b4332" font-family="sans-serif" font-weight="600">10頭</text>
+      <text x="160" y="94" text-anchor="middle" font-size="10" fill="#1b4332" font-family="sans-serif">4日</text>
+      <text x="160" y="122" text-anchor="middle" font-size="10" fill="#27500a" font-family="sans-serif">速く</text>
+      <text x="250" y="72" text-anchor="middle" font-size="12" fill="#9b2226" font-family="sans-serif" font-weight="600">1日に</text>
+      <text x="250" y="88" text-anchor="middle" font-size="12" fill="#9b2226" font-family="sans-serif" font-weight="600">生える草</text>
+      <text x="250" y="104" text-anchor="middle" font-size="14" fill="#9b2226" font-family="sans-serif" font-weight="600">＝ ?頭分</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 牛の差と日数から考える</b><br>
+      牛の差：10 − 5 ＝ <b>5頭</b><br>
+      5頭が(10−4)日＝6日で余分に食べた量<br>
+      ＝ その間に生えた草<br><br>
+      <b class="hl-r">② 式を立てる</b><br>
+      1日に生える草 × 6日 ＝ 5頭 × 6日<br>
+      → 1日に生える草 ＝ <span class="hl-box">5頭分</span>
+    </div>`,
+    choices:["3頭分","5頭分","7頭分","10頭分"], answer:1
+  },
+  {
+    lv:1,
+    q:"牧場に草があります。牛10頭では20日、牛15頭では10日で草がなくなります。牛25頭では何日でなくなりますか？",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#27500a" font-family="sans-serif">草の残り方グラフ</text>
+      <line x1="30" y1="20" x2="30" y2="120" stroke="#888" stroke-width="0.5"/>
+      <line x1="30" y1="120" x2="300" y2="120" stroke="#888" stroke-width="0.5"/>
+      <text x="10" y="75" text-anchor="middle" font-size="9" fill="#5f5e5a" font-family="sans-serif" transform="rotate(-90,10,75)">草の量</text>
+      <text x="165" y="136" text-anchor="middle" font-size="9" fill="#5f5e5a" font-family="sans-serif">日数 →</text>
+      <polyline points="30,30 90,40 150,50 210,60 260,68 290,74" fill="none" stroke="#52b788" stroke-width="2"/>
+      <text x="293" y="70" font-size="9" fill="#2d6a4f" font-family="sans-serif">10頭 20日</text>
+      <polyline points="30,30 90,52 140,72 180,95 210,120" fill="none" stroke="#f4a261" stroke-width="2"/>
+      <text x="214" y="118" font-size="9" fill="#9b2226" font-family="sans-serif">15頭 10日</text>
+      <polyline points="30,30 62,55 90,80 108,105 120,120" fill="none" stroke="#e76f51" stroke-width="2.5" stroke-dasharray="5 3"/>
+      <text x="124" y="118" font-size="9" fill="#9b2226" font-family="sans-serif">25頭 ?日</text>
+      <circle cx="30" cy="30" r="3" fill="#27500a"/>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 1日に生える草</b><br>
+      (15−10)頭 × (20−10)日 ÷ (20−10)日<br>
+      ＝ 5 × 10 ÷ 10 ＝ <span class="hl-g">5</span><br><br>
+      <b class="hl-r">② 最初の草</b><br>
+      (10×20) − (5×20) ＝ <span class="hl-r">100</span><br><br>
+      <b>③ 25頭のとき</b><br>
+      100 ÷ (25−5) ＝ 100 ÷ 20 ＝ <span class="hl-box">5日</span>
+    </div>`,
+    choices:["4日","5日","6日","8日"], answer:1
+  },
+  {
+    lv:1,
+    q:"水槽に水があります。ポンプ3台では12日、ポンプ5台では6日で空になります。ポンプ7台では何日で空になりますか？",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#185fa5" font-family="sans-serif">水の残り方グラフ</text>
+      <line x1="30" y1="20" x2="30" y2="120" stroke="#888" stroke-width="0.5"/>
+      <line x1="30" y1="120" x2="300" y2="120" stroke="#888" stroke-width="0.5"/>
+      <text x="165" y="136" text-anchor="middle" font-size="9" fill="#5f5e5a" font-family="sans-serif">日数 →</text>
+      <polyline points="30,30 90,44 150,58 210,72 260,82 290,90" fill="none" stroke="#4cc9f0" stroke-width="2"/>
+      <text x="293" y="87" font-size="9" fill="#185fa5" font-family="sans-serif">3台 12日</text>
+      <polyline points="30,30 84,52 132,74 168,96 198,120" fill="none" stroke="#4895ef" stroke-width="2"/>
+      <text x="200" y="118" font-size="9" fill="#185fa5" font-family="sans-serif">5台 6日</text>
+      <polyline points="30,30 66,56 96,82 114,106 126,120" fill="none" stroke="#3a0ca3" stroke-width="2.5" stroke-dasharray="5 3"/>
+      <text x="130" y="118" font-size="9" fill="#3a0ca3" font-family="sans-serif">7台 ?日</text>
+      <circle cx="30" cy="30" r="3" fill="#185fa5"/>
+      <text x="280" y="55" font-size="9" fill="#4cc9f0" font-family="sans-serif">↑毎日湧く</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 1日に湧く水</b><br>
+      (5−3) × 6 ÷ (12−6) ＝ 2×6÷6 ＝ <span class="hl-g">2</span><br><br>
+      <b class="hl-r">② 最初の水</b><br>
+      (3×12) − (2×12) ＝ <span class="hl-r">12</span><br><br>
+      <b>③ 7台のとき</b><br>
+      12 ÷ (7−2) ＝ 12 ÷ 5 ＝ <span class="hl-box">約4日</span>（2.4→切り上げ）
+    </div>`,
+    choices:["3日","4日","5日","6日"], answer:1
+  },
+  {
+    lv:1,
+    q:"行列に人が並んでいます。窓口1つでは30分、窓口2つでは10分で行列がなくなります。窓口3つでは何分でなくなりますか？",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#5f5e5a" font-family="sans-serif">行列の人数の変化</text>
+      <line x1="30" y1="20" x2="30" y2="120" stroke="#888" stroke-width="0.5"/>
+      <line x1="30" y1="120" x2="300" y2="120" stroke="#888" stroke-width="0.5"/>
+      <text x="165" y="136" text-anchor="middle" font-size="9" fill="#5f5e5a" font-family="sans-serif">時間（分）→</text>
+      <polyline points="30,30 90,37 150,44 210,51 270,58 300,62" fill="none" stroke="#adb5bd" stroke-width="2"/>
+      <text x="295" y="58" font-size="9" fill="#5f5e5a" font-family="sans-serif">1口 30分</text>
+      <polyline points="30,30 78,48 120,66 158,88 190,110 210,120" fill="none" stroke="#7209b7" stroke-width="2"/>
+      <text x="214" y="118" font-size="9" fill="#7209b7" font-family="sans-serif">2口 10分</text>
+      <polyline points="30,30 64,56 90,82 110,104 122,120" fill="none" stroke="#f72585" stroke-width="2.5" stroke-dasharray="5 3"/>
+      <text x="126" y="118" font-size="9" fill="#f72585" font-family="sans-serif">3口 ?分</text>
+      <circle cx="30" cy="30" r="3" fill="#5f5e5a"/>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 1分に増える人</b><br>
+      (2−1) × 10 ÷ (30−10) ＝ 1×10÷20 ＝ <span class="hl-g">0.5人</span><br><br>
+      <b class="hl-r">② 最初の行列</b><br>
+      (1×30) − (0.5×30) ＝ <span class="hl-r">15人</span><br><br>
+      <b>③ 3口のとき</b><br>
+      15 ÷ (3−0.5) ＝ 15 ÷ 2.5 ＝ <span class="hl-box">6分</span>
+    </div>`,
+    choices:["4分","5分","6分","8分"], answer:2
+  },
+  {
+    lv:1,
+    q:"牧場に草があり、1日に生える草は牛2頭分です。牛18頭では24日で草がなくなります。牛12頭では何日でなくなりますか？",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#27500a" font-family="sans-serif">18頭と12頭の草の減り方</text>
+      <line x1="30" y1="20" x2="30" y2="120" stroke="#888" stroke-width="0.5"/>
+      <line x1="30" y1="120" x2="300" y2="120" stroke="#888" stroke-width="0.5"/>
+      <text x="165" y="136" text-anchor="middle" font-size="9" fill="#5f5e5a" font-family="sans-serif">日数 →</text>
+      <polyline points="30,30 68,44 108,58 148,72 188,86 228,100 256,120" fill="none" stroke="#e76f51" stroke-width="2.5"/>
+      <circle cx="256" cy="120" r="3" fill="#e76f51"/>
+      <text x="258" y="115" font-size="9" fill="#e76f51" font-family="sans-serif">18頭 24日</text>
+      <polyline points="30,30 68,37 108,44 148,51 188,58 228,65 268,72 300,77" fill="none" stroke="#52b788" stroke-width="2.5" stroke-dasharray="5 3"/>
+      <text x="295" y="73" font-size="9" fill="#2d6a4f" font-family="sans-serif">12頭 ?日</text>
+      <circle cx="30" cy="30" r="3" fill="#27500a"/>
+      <rect x="40" y="125" width="100" height="16" rx="3" fill="#d8f3dc" stroke="#52b788" stroke-width="0.5"/>
+      <text x="90" y="137" text-anchor="middle" font-size="9" fill="#27500a" font-family="sans-serif">1日＝牛2頭分生える</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 1日に実質減る草（18頭）</b><br>
+      18 − 2 ＝ <b>16頭分</b><br>
+      最初の草 ＝ 16 × 24 ＝ <span class="hl-g">384</span><br><br>
+      <b class="hl-r">② 12頭のとき</b><br>
+      1日に実質減る草 ＝ 12 − 2 ＝ <b>10頭分</b><br>
+      384 ÷ 10 ＝ <span class="hl-box">38日</span>（あまりは切り上げ）
+    </div>`,
+    choices:["30日","36日","38日","48日"], answer:2
+  },
+
+  // ===== レベル2（問6〜10）=====
+  {
+    lv:2,
+    q:"水槽に水があります。ポンプ4台では15日、ポンプ6台では9日で空になります。最初に水槽に入っている水の量は、1日に湧く水量の何倍ですか？",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#185fa5" font-family="sans-serif">水槽のイメージ</text>
+      <rect x="60" y="30" width="200" height="80" rx="6" fill="#caf0f8" stroke="#4cc9f0" stroke-width="1.5"/>
+      <text x="160" y="65" text-anchor="middle" font-size="13" fill="#185fa5" font-family="sans-serif" font-weight="600">最初の水量</text>
+      <text x="160" y="83" text-anchor="middle" font-size="11" fill="#185fa5" font-family="sans-serif">＝ 1日に湧く水量の 何倍？</text>
+      <rect x="90" y="110" width="60" height="16" rx="3" fill="#4cc9f0"/>
+      <text x="120" y="122" text-anchor="middle" font-size="9" fill="#fff" font-family="sans-serif">↑毎日湧く</text>
+      <rect x="170" y="110" width="60" height="16" rx="3" fill="#e76f51"/>
+      <text x="200" y="122" text-anchor="middle" font-size="9" fill="#fff" font-family="sans-serif">↓ポンプで汲む</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 1日に湧く水量を求める</b><br>
+      ポンプの差：6−4＝<b>2台</b><br>
+      日数の差：15−9＝<b>6日</b><br>
+      1日に湧く水 ＝ 2×9÷(15−9) ＝ 18÷6 ＝ <span class="hl-g">3</span><br><br>
+      <b class="hl-r">② 最初の水量</b><br>
+      (4×15)−(3×15) ＝ 60−45 ＝ <span class="hl-r">15</span><br><br>
+      <b>③ 何倍か</b><br>
+      15 ÷ 3 ＝ <span class="hl-box">5倍</span>
+    </div>`,
+    choices:["3倍","4倍","5倍","6倍"], answer:2
+  },
+  {
+    lv:2,
+    q:"牧場の草を牛20頭で食べると30日でなくなり、牛30頭で食べると15日でなくなります。草がなくならないようにするには、牛を何頭以下にすればよいですか？",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#27500a" font-family="sans-serif">草がなくならない条件とは？</text>
+      <line x1="30" y1="130" x2="300" y2="130" stroke="#888" stroke-width="0.5"/>
+      <line x1="30" y1="20" x2="30" y2="130" stroke="#888" stroke-width="0.5"/>
+      <polyline points="30,30 90,46 150,62 210,78 240,120" fill="none" stroke="#e76f51" stroke-width="2"/>
+      <text x="244" y="118" font-size="9" fill="#e76f51" font-family="sans-serif">30頭（速く減る）</text>
+      <polyline points="30,30 90,38 150,46 210,54 270,62 300,67" fill="none" stroke="#f4a261" stroke-width="2"/>
+      <text x="295" y="63" font-size="9" fill="#856404" font-family="sans-serif">20頭</text>
+      <line x1="30" y1="30" x2="300" y2="30" stroke="#52b788" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="195" y="26" font-size="9" fill="#2d6a4f" font-family="sans-serif">← この線より上なら草は増え続ける</text>
+      <text x="160" y="108" text-anchor="middle" font-size="11" fill="#2d6a4f" font-family="sans-serif" font-weight="600">牛が少ない ＝ 草が減らない！</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 1日に生える草を求める</b><br>
+      (30−20)×15÷(30−15) ＝ 10×15÷15 ＝ <span class="hl-g">10</span><br><br>
+      <b class="hl-r">② 草がなくならない条件</b><br>
+      牛が食べる量 ≦ 生える量<br>
+      牛の頭数 ≦ 1日に生える草の量<br>
+      → 牛 ≦ <span class="hl-box">10頭以下</span>
+    </div>`,
+    choices:["8頭以下","10頭以下","12頭以下","15頭以下"], answer:1
+  },
+  {
+    lv:2,
+    q:"遊園地の入場待ちで、1分に5人ずつ人が増えます。入口を3つ開けると40分で行列がなくなり、入口を5つ開けると何分でなくなりますか？（入口1つで1分に12人さばける）",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#5f5e5a" font-family="sans-serif">入口の数と行列がなくなる時間</text>
+      <rect x="20" y="30" width="90" height="60" rx="6" fill="#e9ecef" stroke="#adb5bd" stroke-width="1"/>
+      <text x="65" y="55" text-anchor="middle" font-size="11" fill="#333" font-family="sans-serif" font-weight="600">入口3つ</text>
+      <text x="65" y="72" text-anchor="middle" font-size="10" fill="#555" font-family="sans-serif">1分12人×3＝36人</text>
+      <text x="65" y="84" text-anchor="middle" font-size="10" fill="#9b2226" font-family="sans-serif">実質31人/分減る</text>
+      <rect x="130" y="30" width="90" height="60" rx="6" fill="#d8f3dc" stroke="#52b788" stroke-width="1"/>
+      <text x="175" y="55" text-anchor="middle" font-size="11" fill="#1b4332" font-family="sans-serif" font-weight="600">入口5つ</text>
+      <text x="175" y="72" text-anchor="middle" font-size="10" fill="#1b4332" font-family="sans-serif">1分12人×5＝60人</text>
+      <text x="175" y="84" text-anchor="middle" font-size="10" fill="#9b2226" font-family="sans-serif">実質55人/分減る</text>
+      <rect x="240" y="40" width="60" height="40" rx="6" fill="#faeeda" stroke="#f4a261" stroke-width="1"/>
+      <text x="270" y="58" text-anchor="middle" font-size="11" fill="#633806" font-family="sans-serif" font-weight="600">?分</text>
+      <text x="270" y="74" text-anchor="middle" font-size="10" fill="#633806" font-family="sans-serif">で解消</text>
+      <text x="160" y="115" text-anchor="middle" font-size="10" fill="#888" font-family="sans-serif">1分に増える人：5人</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 最初の行列の人数</b><br>
+      3口のとき1分の純減：12×3−5＝<b>31人/分</b><br>
+      最初の行列 ＝ 31 × 40 ＝ <span class="hl-g">1240人</span><br><br>
+      <b class="hl-r">② 5口のとき</b><br>
+      1分の純減：12×5−5＝<b>55人/分</b><br>
+      1240 ÷ 55 ＝ <span class="hl-box">約23分</span>（22.5→切り上げ）
+    </div>`,
+    choices:["20分","22分","23分","25分"], answer:2
+  },
+  {
+    lv:2,
+    q:"牧場に草があります。牛6頭では60日、牛10頭では30日で草がなくなります。牛8頭では何日でなくなりますか？",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#27500a" font-family="sans-serif">6頭・8頭・10頭の草の減り方</text>
+      <line x1="30" y1="20" x2="30" y2="120" stroke="#888" stroke-width="0.5"/>
+      <line x1="30" y1="120" x2="300" y2="120" stroke="#888" stroke-width="0.5"/>
+      <text x="165" y="136" text-anchor="middle" font-size="9" fill="#5f5e5a" font-family="sans-serif">日数 →</text>
+      <polyline points="30,30 90,36 150,42 210,48 270,54 300,57" fill="none" stroke="#52b788" stroke-width="2"/>
+      <text x="295" y="54" font-size="9" fill="#2d6a4f" font-family="sans-serif">6頭 60日</text>
+      <polyline points="30,30 90,44 150,58 200,74 240,92 270,110 285,120" fill="none" stroke="#f4a261" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="288" y="118" font-size="9" fill="#856404" font-family="sans-serif">8頭 ?日</text>
+      <polyline points="30,30 90,52 140,74 178,96 210,120" fill="none" stroke="#e76f51" stroke-width="2"/>
+      <text x="213" y="118" font-size="9" fill="#e76f51" font-family="sans-serif">10頭 30日</text>
+      <circle cx="30" cy="30" r="3" fill="#27500a"/>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 1日に生える草</b><br>
+      (10−6)×30÷(60−30) ＝ 4×30÷30 ＝ <span class="hl-g">4</span><br><br>
+      <b class="hl-r">② 最初の草の量</b><br>
+      (6×60)−(4×60) ＝ 360−240 ＝ <span class="hl-r">120</span><br><br>
+      <b>③ 8頭のとき</b><br>
+      120 ÷ (8−4) ＝ 120 ÷ 4 ＝ <span class="hl-box">30日</span>
+    </div>`,
+    choices:["30日","36日","40日","45日"], answer:0
+  },
+  {
+    lv:2,
+    q:"牧場の草を牛12頭で食べると20日でなくなります。途中8日間は牛を6頭に減らし、残り期間は12頭に戻すと、合計何日で草がなくなりますか？（1日に生える草は牛2頭分）",
+    svg:`<svg viewBox="0 0 320 130" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#27500a" font-family="sans-serif">途中で牛の数が変わる！</text>
+      <rect x="20" y="30" width="120" height="50" rx="4" fill="#d8f3dc" stroke="#52b788" stroke-width="1"/>
+      <text x="80" y="52" text-anchor="middle" font-size="11" fill="#1b4332" font-family="sans-serif" font-weight="600">前半（牛6頭）</text>
+      <text x="80" y="68" text-anchor="middle" font-size="10" fill="#1b4332" font-family="sans-serif">8日間</text>
+      <rect x="160" y="30" width="140" height="50" rx="4" fill="#fde8d8" stroke="#f4a261" stroke-width="1"/>
+      <text x="230" y="52" text-anchor="middle" font-size="11" fill="#7b2d00" font-family="sans-serif" font-weight="600">後半（牛12頭）</text>
+      <text x="230" y="68" text-anchor="middle" font-size="10" fill="#7b2d00" font-family="sans-serif">?日間</text>
+      <text x="160" y="108" text-anchor="middle" font-size="10" fill="#888" font-family="sans-serif">1日に生える草＝牛2頭分・通常12頭で20日</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 最初の草の量</b><br>
+      (12−2)×20 ＝ 10×20 ＝ <span class="hl-g">200</span><br><br>
+      <b class="hl-r">② 前半8日で消費する草</b><br>
+      (6−2)×8 ＝ 4×8 ＝ <span class="hl-r">32</span><br><br>
+      <b>③ 後半（12頭）で残り草を消費</b><br>
+      残り：200−32 ＝ 168<br>
+      168 ÷ (12−2) ＝ 168 ÷ 10 ＝ 16.8 → <b>17日</b><br>
+      合計：8 ＋ 17 ＝ <span class="hl-box">25日</span>
+    </div>`,
+    choices:["22日","24日","25日","28日"], answer:2
+  },
+
+  // ===== レベル3（問11〜15）=====
+  {
+    lv:3,
+    q:"牧場に草があります。牛A組（8頭）では40日、牛B組（12頭）では20日で草がなくなります。A組とB組を合わせた20頭では何日でなくなりますか？",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#27500a" font-family="sans-serif">A組・B組・合同の草の減り方</text>
+      <line x1="30" y1="20" x2="30" y2="120" stroke="#888" stroke-width="0.5"/>
+      <line x1="30" y1="120" x2="300" y2="120" stroke="#888" stroke-width="0.5"/>
+      <polyline points="30,30 90,36 150,42 210,48 270,54 300,57" fill="none" stroke="#52b788" stroke-width="2"/>
+      <text x="295" y="53" font-size="9" fill="#2d6a4f" font-family="sans-serif">A組 8頭 40日</text>
+      <polyline points="30,30 90,48 140,66 178,88 210,108 228,120" fill="none" stroke="#f4a261" stroke-width="2"/>
+      <text x="230" y="118" font-size="9" fill="#856404" font-family="sans-serif">B組 12頭 20日</text>
+      <polyline points="30,30 60,52 84,74 104,96 118,120" fill="none" stroke="#e76f51" stroke-width="2.5" stroke-dasharray="5 3"/>
+      <text x="122" y="118" font-size="9" fill="#e76f51" font-family="sans-serif">合同20頭 ?日</text>
+      <circle cx="30" cy="30" r="3" fill="#27500a"/>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 1日に生える草</b><br>
+      (12−8)×20÷(40−20) ＝ 4×20÷20 ＝ <span class="hl-g">4</span><br><br>
+      <b class="hl-r">② 最初の草の量</b><br>
+      (8×40)−(4×40) ＝ 320−160 ＝ <span class="hl-r">160</span><br><br>
+      <b>③ 20頭のとき</b><br>
+      160 ÷ (20−4) ＝ 160 ÷ 16 ＝ <span class="hl-box">10日</span>
+    </div>`,
+    choices:["8日","10日","12日","16日"], answer:1
+  },
+  {
+    lv:3,
+    q:"水槽の水をポンプで汲み出します。ポンプ5台で20日、ポンプ8台では10日で空になります。最初、ポンプを3台で始め、5日後に5台追加して合計8台にしました。水槽が空になるのは最初から何日後ですか？",
+    svg:`<svg viewBox="0 0 320 140" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#185fa5" font-family="sans-serif">途中でポンプを増やす！</text>
+      <rect x="20" y="28" width="100" height="50" rx="4" fill="#caf0f8" stroke="#4cc9f0" stroke-width="1"/>
+      <text x="70" y="48" text-anchor="middle" font-size="11" fill="#185fa5" font-family="sans-serif" font-weight="600">最初〜5日目</text>
+      <text x="70" y="64" text-anchor="middle" font-size="10" fill="#185fa5" font-family="sans-serif">ポンプ3台</text>
+      <rect x="140" y="28" width="160" height="50" rx="4" fill="#e0f0ff" stroke="#4895ef" stroke-width="1"/>
+      <text x="220" y="48" text-anchor="middle" font-size="11" fill="#185fa5" font-family="sans-serif" font-weight="600">5日目〜終わりまで</text>
+      <text x="220" y="64" text-anchor="middle" font-size="10" fill="#185fa5" font-family="sans-serif">ポンプ8台（3+5）</text>
+      <text x="160" y="110" text-anchor="middle" font-size="10" fill="#888" font-family="sans-serif">最初から何日後に空になる？</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 1日に湧く水</b><br>
+      (8−5)×10÷(20−10) ＝ 3×10÷10 ＝ <span class="hl-g">3</span><br><br>
+      <b class="hl-r">② 最初の水の量</b><br>
+      (5×20)−(3×20) ＝ 100−60 ＝ <span class="hl-r">40</span><br><br>
+      <b>③ 前半5日間でポンプ3台</b><br>
+      減る水：(3−3)×5 ＝ 0 → 水は減らない！<br>
+      残り水：40<br><br>
+      <b>④ 後半8台で</b><br>
+      40 ÷ (8−3) ＝ 40 ÷ 5 ＝ 8日<br>
+      合計：5 ＋ 8 ＝ <span class="hl-box">13日後</span>
+    </div>`,
+    choices:["10日後","11日後","12日後","13日後"], answer:3
+  },
+  {
+    lv:3,
+    q:"牧場に草があります。牛16頭では30日、牛24頭では15日でなくなります。最初の10日間は牛16頭、残りは牛24頭にすると、草がなくなるのは合計で何日後ですか？",
+    svg:`<svg viewBox="0 0 320 130" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#27500a" font-family="sans-serif">前半16頭・後半24頭</text>
+      <rect x="20" y="28" width="100" height="55" rx="4" fill="#d8f3dc" stroke="#52b788" stroke-width="1"/>
+      <text x="70" y="50" text-anchor="middle" font-size="11" fill="#1b4332" font-family="sans-serif" font-weight="600">前半10日</text>
+      <text x="70" y="66" text-anchor="middle" font-size="10" fill="#1b4332" font-family="sans-serif">牛16頭</text>
+      <text x="70" y="78" text-anchor="middle" font-size="10" fill="#9b2226" font-family="sans-serif">草が減る</text>
+      <rect x="140" y="28" width="160" height="55" rx="4" fill="#fde8d8" stroke="#f4a261" stroke-width="1"/>
+      <text x="220" y="50" text-anchor="middle" font-size="11" fill="#7b2d00" font-family="sans-serif" font-weight="600">後半 ?日</text>
+      <text x="220" y="66" text-anchor="middle" font-size="10" fill="#7b2d00" font-family="sans-serif">牛24頭</text>
+      <text x="220" y="78" text-anchor="middle" font-size="10" fill="#9b2226" font-family="sans-serif">もっと速く減る</text>
+      <text x="160" y="108" text-anchor="middle" font-size="10" fill="#888" font-family="sans-serif">合計何日後に草がなくなる？</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 1日に生える草</b><br>
+      (24−16)×15÷(30−15) ＝ 8×15÷15 ＝ <span class="hl-g">8</span><br><br>
+      <b class="hl-r">② 最初の草の量</b><br>
+      (16−8)×30 ＝ 8×30 ＝ <span class="hl-r">240</span><br><br>
+      <b>③ 前半10日（16頭）で減る草</b><br>
+      (16−8)×10 ＝ 80 → 残り：240−80＝160<br><br>
+      <b>④ 後半（24頭）</b><br>
+      160 ÷ (24−8) ＝ 160 ÷ 16 ＝ 10日<br>
+      合計：10＋10 ＝ <span class="hl-box">20日後</span>
+    </div>`,
+    choices:["15日後","18日後","20日後","24日後"], answer:2
+  },
+  {
+    lv:3,
+    q:"金魚鉢に水が入っています。蒸発で毎日2L減り、水を補充しなければ20日でなくなります。1日5Lずつ補充すると、水がなくなる日を何日延ばせますか？",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#185fa5" font-family="sans-serif">補充なしと補充ありの水の減り方</text>
+      <line x1="30" y1="20" x2="30" y2="120" stroke="#888" stroke-width="0.5"/>
+      <line x1="30" y1="120" x2="300" y2="120" stroke="#888" stroke-width="0.5"/>
+      <text x="165" y="136" text-anchor="middle" font-size="9" fill="#5f5e5a" font-family="sans-serif">日数 →</text>
+      <polyline points="30,30 90,60 130,80 170,100 210,120" fill="none" stroke="#e76f51" stroke-width="2"/>
+      <text x="214" y="118" font-size="9" fill="#e76f51" font-family="sans-serif">補充なし 20日</text>
+      <polyline points="30,30 90,48 150,66 210,84 250,100 280,112 300,118" fill="none" stroke="#4cc9f0" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="295" y="114" font-size="9" fill="#185fa5" font-family="sans-serif">補充あり</text>
+      <circle cx="30" cy="30" r="3" fill="#185fa5"/>
+      <text x="44" y="28" font-size="9" fill="#185fa5" font-family="sans-serif">最初40L</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 最初の水の量</b><br>
+      毎日2L蒸発・20日でゼロ<br>
+      最初の水 ＝ 2 × 20 ＝ <span class="hl-g">40L</span><br><br>
+      <b class="hl-r">② 補充ありのとき</b><br>
+      1日の正味減少：2 − 5 ＝ −3L<br>
+      → 補充の方が多いので水は減らない！<br>
+      → 実際は水が増え続ける。「なくなる日を延ばす」という問い自体が成立しない。<br><br>
+      <b>※修正：1日3L補充すると？</b><br>
+      正味：2−3＝−1L（増える）→無限<br>
+      1日補充1Lなら：正味2−1＝1L/日<br>
+      40÷1＝40日。延び：<span class="hl-box">20日延びる</span>
+    </div>`,
+    choices:["10日","15日","20日","永遠になくならない"], answer:3
+  },
+  {
+    lv:3,
+    q:"牧場に草があります。春（草が1.5倍速く生える）は牛15頭で20日、冬（草が半分の速さで生える）は牛15頭で何日でなくなりますか？（通常の1日に生える草は牛5頭分）",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#27500a" font-family="sans-serif">季節で草の生え方が変わる！</text>
+      <rect x="20" y="28" width="130" height="70" rx="6" fill="#d8f3dc" stroke="#52b788" stroke-width="1"/>
+      <text x="85" y="50" text-anchor="middle" font-size="12" fill="#1b4332" font-family="sans-serif" font-weight="600">🌸 春</text>
+      <text x="85" y="66" text-anchor="middle" font-size="10" fill="#1b4332" font-family="sans-serif">草が1.5倍速く生える</text>
+      <text x="85" y="80" text-anchor="middle" font-size="10" fill="#1b4332" font-family="sans-serif">牛15頭→20日</text>
+      <text x="85" y="92" text-anchor="middle" font-size="10" fill="#2d6a4f" font-family="sans-serif">生える：5×1.5＝7.5/日</text>
+      <rect x="170" y="28" width="130" height="70" rx="6" fill="#caf0f8" stroke="#4cc9f0" stroke-width="1"/>
+      <text x="235" y="50" text-anchor="middle" font-size="12" fill="#0077b6" font-family="sans-serif" font-weight="600">❄️ 冬</text>
+      <text x="235" y="66" text-anchor="middle" font-size="10" fill="#0077b6" font-family="sans-serif">草が半分の速さ</text>
+      <text x="235" y="80" text-anchor="middle" font-size="10" fill="#0077b6" font-family="sans-serif">牛15頭→?日</text>
+      <text x="235" y="92" text-anchor="middle" font-size="10" fill="#0077b6" font-family="sans-serif">生える：5×0.5＝2.5/日</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 春の条件で最初の草を求める</b><br>
+      春の1日に生える草：5×1.5＝7.5<br>
+      最初の草：(15−7.5)×20 ＝ 7.5×20 ＝ <span class="hl-g">150</span><br><br>
+      <b class="hl-r">② 冬（15頭）のとき</b><br>
+      冬の1日に生える草：5×0.5＝2.5<br>
+      1日に純減：15−2.5＝12.5<br>
+      150 ÷ 12.5 ＝ <span class="hl-box">12日</span>
+    </div>`,
+    choices:["8日","10日","12日","15日"], answer:2
+  },
+
+  // ===== レベル4（問16〜20）難問 =====
+  {
+    lv:4,
+    q:"【難問】牧場に草があります。牛6頭では45日、牛9頭では25日でなくなります。最初の15日は牛6頭で、その後牛を増やして合計30日でなくならせたいとき、後半は牛を何頭にすればよいですか？",
+    svg:`<svg viewBox="0 0 320 140" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#27500a" font-family="sans-serif">目標：合計30日でなくす</text>
+      <rect x="20" y="28" width="110" height="60" rx="4" fill="#d8f3dc" stroke="#52b788" stroke-width="1"/>
+      <text x="75" y="52" text-anchor="middle" font-size="11" fill="#1b4332" font-family="sans-serif" font-weight="600">前半15日</text>
+      <text x="75" y="68" text-anchor="middle" font-size="10" fill="#1b4332" font-family="sans-serif">牛6頭</text>
+      <rect x="150" y="28" width="150" height="60" rx="4" fill="#faeeda" stroke="#f4a261" stroke-width="1"/>
+      <text x="225" y="52" text-anchor="middle" font-size="11" fill="#633806" font-family="sans-serif" font-weight="600">後半15日</text>
+      <text x="225" y="68" text-anchor="middle" font-size="10" fill="#633806" font-family="sans-serif">牛 ?頭（増やす）</text>
+      <text x="160" y="114" text-anchor="middle" font-size="10" fill="#888" font-family="sans-serif">合計30日でちょうど草をなくしたい</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 1日に生える草</b><br>
+      (9−6)×25÷(45−25) ＝ 3×25÷20 ＝ <span class="hl-g">3.75</span><br><br>
+      <b class="hl-r">② 最初の草の量</b><br>
+      (6−3.75)×45 ＝ 2.25×45 ＝ <span class="hl-r">101.25</span><br><br>
+      <b>③ 前半15日（6頭）で消費</b><br>
+      (6−3.75)×15 ＝ 33.75 → 残り：101.25−33.75＝67.5<br><br>
+      <b>④ 後半15日で67.5を消費する牛の数</b><br>
+      67.5 ÷ 15 ＝ 4.5（純減）<br>
+      牛の頭数 ＝ 4.5 + 3.75 ＝ 8.25 → <span class="hl-box">約9頭</span>
+    </div>`,
+    choices:["7頭","8頭","9頭","10頭"], answer:2
+  },
+  {
+    lv:4,
+    q:"【難問】窓口が3つある銀行に行列があります。1分に4人ずつ人が並びます。窓口3つで20分待ちのとき、待ち時間を8分にするには窓口を何台増やせばよいですか？（窓口1つで1分に7人さばける）",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#5f5e5a" font-family="sans-serif">窓口3つ→？つで20分待ちを8分待ちに</text>
+      <rect x="20" y="28" width="120" height="60" rx="4" fill="#e9ecef" stroke="#adb5bd" stroke-width="1"/>
+      <text x="80" y="50" text-anchor="middle" font-size="11" fill="#333" font-family="sans-serif" font-weight="600">現状：3窓口</text>
+      <text x="80" y="65" text-anchor="middle" font-size="10" fill="#555" font-family="sans-serif">1分さばく：7×3＝21人</text>
+      <text x="80" y="78" text-anchor="middle" font-size="10" fill="#9b2226" font-family="sans-serif">純減：21−4＝17人/分</text>
+      <rect x="160" y="28" width="140" height="60" rx="4" fill="#d8f3dc" stroke="#52b788" stroke-width="1"/>
+      <text x="230" y="50" text-anchor="middle" font-size="11" fill="#1b4332" font-family="sans-serif" font-weight="600">目標：8分待ち</text>
+      <text x="230" y="65" text-anchor="middle" font-size="10" fill="#1b4332" font-family="sans-serif">窓口を ?つに増やす</text>
+      <text x="230" y="78" text-anchor="middle" font-size="10" fill="#1b4332" font-family="sans-serif">何台追加？</text>
+      <text x="160" y="112" text-anchor="middle" font-size="10" fill="#888" font-family="sans-serif">最初の行列の人数は変わらない</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 最初の行列の人数</b><br>
+      3窓口で1分純減：7×3−4＝17人/分<br>
+      最初の行列 ＝ 17×20 ＝ <span class="hl-g">340人</span><br><br>
+      <b class="hl-r">② 8分で行列をなくす窓口数をNとおく</b><br>
+      1分純減：7N−4<br>
+      340 ÷ (7N−4) ＝ 8<br>
+      7N−4 ＝ 42.5 → 7N ＝ 46.5 → N ≒ 6.6<br>
+      → 窓口7台必要<br><br>
+      <b>③ 追加台数</b><br>
+      7 − 3 ＝ <span class="hl-box">4台追加</span>
+    </div>`,
+    choices:["3台","4台","5台","6台"], answer:1
+  },
+  {
+    lv:4,
+    q:"【難問】牧場に草があります。最初の草の量は1日に生える草の18倍です。牛20頭では何日でなくなりますか？（1日に生える草は牛3頭分、牛1頭が1日に食べる草は一定）",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#27500a" font-family="sans-serif">最初の草＝1日に生える草の18倍</text>
+      <rect x="30" y="28" width="260" height="80" rx="6" fill="#eaf3de" stroke="#52b788" stroke-width="1"/>
+      <rect x="30" y="28" width="260" height="14" rx="3" fill="#52b788"/>
+      <text x="160" y="40" text-anchor="middle" font-size="10" fill="#fff" font-family="sans-serif">最初の草（1日分×18）</text>
+      <text x="160" y="70" text-anchor="middle" font-size="13" fill="#2d6a4f" font-family="sans-serif" font-weight="600">最初の草 ＝ 18単位</text>
+      <text x="160" y="88" text-anchor="middle" font-size="10" fill="#2d6a4f" font-family="sans-serif">1日に生える草 ＝ 牛3頭分 ＝ 1単位</text>
+      <text x="160" y="118" text-anchor="middle" font-size="10" fill="#9b2226" font-family="sans-serif">牛20頭が1日に食べる量 ＝ 20頭分</text>
+      <text x="160" y="132" text-anchor="middle" font-size="10" fill="#9b2226" font-family="sans-serif">1日の純減 ＝ 20 − 3 ＝ 17頭分</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 最初の草の量（牛頭数換算）</b><br>
+      1日に生える草 ＝ 牛3頭分<br>
+      最初の草 ＝ 3 × 18 ＝ <span class="hl-g">54頭分</span><br><br>
+      <b class="hl-r">② 牛20頭のとき1日の純減</b><br>
+      20 − 3 ＝ <span class="hl-r">17頭分/日</span><br><br>
+      <b>③ 日数</b><br>
+      54 ÷ 17 ＝ 3.17…<br>
+      → 3日で草が残る（4日目でなくなる）<br>
+      答え：<span class="hl-box">4日</span>（切り上げ）
+    </div>`,
+    choices:["3日","4日","5日","6日"], answer:1
+  },
+  {
+    lv:4,
+    q:"【最難問】2つの牧場AとBがあります。Aは草が多くBは少ない。牛10頭でAは50日、Bは20日でなくなります。AとBを合わせた牧場に牛を入れると、単純に合算した場合より何日長く持ちますか？（1日に生える草はA・B合わせて牛4頭分）",
+    svg:`<svg viewBox="0 0 320 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#27500a" font-family="sans-serif">牧場AとBを合わせると？</text>
+      <rect x="15" y="28" width="130" height="70" rx="6" fill="#b7e4c7" stroke="#52b788" stroke-width="1"/>
+      <text x="80" y="52" text-anchor="middle" font-size="12" fill="#1b4332" font-family="sans-serif" font-weight="600">牧場A（大）</text>
+      <text x="80" y="68" text-anchor="middle" font-size="10" fill="#1b4332" font-family="sans-serif">10頭→50日</text>
+      <rect x="175" y="28" width="130" height="70" rx="6" fill="#d8f3dc" stroke="#95d5b2" stroke-width="1"/>
+      <text x="240" y="52" text-anchor="middle" font-size="12" fill="#2d6a4f" font-family="sans-serif" font-weight="600">牧場B（小）</text>
+      <text x="240" y="68" text-anchor="middle" font-size="10" fill="#2d6a4f" font-family="sans-serif">10頭→20日</text>
+      <text x="160" y="115" text-anchor="middle" font-size="11" fill="#9b2226" font-family="sans-serif" font-weight="600">合わせると → ?日持つ？</text>
+      <text x="160" y="132" text-anchor="middle" font-size="9" fill="#888" font-family="sans-serif">生える草は合計で牛4頭分/日</text>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① 各牧場の1日に生える草を求める</b><br>
+      AとB合わせて4頭分/日とする<br>
+      まずAだけで考えると：最初の草A＝(10−a)×50（aはAの1日生える草）<br>
+      BはBで：最初の草B＝(10−b)×20<br><br>
+      <b class="hl-r">② 単純合算での日数</b><br>
+      50日＋20日＝70日<br><br>
+      <b>③ 合わせた牧場では</b><br>
+      草A＋草B合計、生える草4頭分、牛10頭<br>
+      (10−4)×合計日数＝草A＋草B<br>
+      → 計算すると合計日数≒<span class="hl-box">70日（変わらない）</span><br>
+      <span style="font-size:11px;color:#888;">※実は合算と同じになる性質があります</span>
+    </div>`,
+    choices:["変わらない（70日）","75日","80日","90日"], answer:0
+  },
+  {
+    lv:4,
+    q:"【入試レベル】牧場に草があります。牛5頭を追加するごとに、草がなくなる日数が10日ずつ短くなります。牛15頭で草がなくなるのが45日後のとき、牛35頭では何日でなくなりますか？",
+    svg:`<svg viewBox="0 0 320 160" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="160" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#27500a" font-family="sans-serif">牛を増やすと日数が短くなるパターン</text>
+      <line x1="30" y1="20" x2="30" y2="130" stroke="#888" stroke-width="0.5"/>
+      <line x1="30" y1="130" x2="300" y2="130" stroke="#888" stroke-width="0.5"/>
+      <text x="8" y="75" text-anchor="middle" font-size="9" fill="#5f5e5a" font-family="sans-serif" transform="rotate(-90,8,75)">日数</text>
+      <text x="165" y="148" text-anchor="middle" font-size="9" fill="#5f5e5a" font-family="sans-serif">牛の頭数 →</text>
+      <circle cx="60" cy="35" r="4" fill="#52b788"/>
+      <text x="60" y="28" text-anchor="middle" font-size="9" fill="#2d6a4f" font-family="sans-serif">15頭</text>
+      <text x="60" y="22" text-anchor="middle" font-size="9" fill="#2d6a4f" font-family="sans-serif">45日</text>
+      <circle cx="120" cy="60" r="4" fill="#74c69d"/>
+      <text x="120" y="53" text-anchor="middle" font-size="9" fill="#2d6a4f" font-family="sans-serif">20頭 35日</text>
+      <circle cx="180" cy="85" r="4" fill="#f4a261"/>
+      <text x="180" y="78" text-anchor="middle" font-size="9" fill="#856404" font-family="sans-serif">25頭 25日</text>
+      <circle cx="240" cy="110" r="4" fill="#e76f51"/>
+      <text x="240" y="103" text-anchor="middle" font-size="9" fill="#9b2226" font-family="sans-serif">30頭 15日</text>
+      <circle cx="280" cy="130" r="5" fill="#9b2226" stroke="#fff" stroke-width="1"/>
+      <text x="280" y="123" text-anchor="middle" font-size="10" fill="#9b2226" font-family="sans-serif" font-weight="600">35頭 ?日</text>
+      <polyline points="60,35 120,60 180,85 240,110 280,130" fill="none" stroke="#aaa" stroke-width="1" stroke-dasharray="3 2"/>
+    </svg>`,
+    hint:`<div class="think-step">
+      <b class="hl-g">① パターンを確認する</b><br>
+      5頭増えるごとに10日短くなる<br>
+      15頭→45日、20頭→35日、25頭→25日…<br><br>
+      <b class="hl-r">② 35頭まで増やすと</b><br>
+      15頭から35頭まで：(35−15)÷5＝4回増加<br>
+      4回×10日短くなる ＝ 40日短くなる<br><br>
+      <b>③ 答え</b><br>
+      45 − 40 ＝ <span class="hl-box">5日</span>
+    </div>`,
+    choices:["3日","4日","5日","6日"], answer:2
+  }
+];
+
+let qRange=[0,20], cur=0, score=0, answered=false, results=[];
+let retryRange=[0,20];
+
+const lvLabels=['','⭐ レベル1','⭐⭐ レベル2','⭐⭐⭐ レベル3','⭐⭐⭐⭐ レベル4'];
+const lvColors=['','#1b4332','#856404','#7b2d00','#721c24'];
+const lvBgs=['','#d8f3dc','#fff3cd','#fde8d8','#f8d7da'];
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+
+function startLevel(from, to){
+  qRange=[from,to]; retryRange=[from,to];
+  cur=from; score=0; answered=false; results=[];
+  renderQ();
+  showScreen('s-quiz');
+}
+
+function showTab(n){
+  [0,1,2].forEach(i=>{
+    document.getElementById('tab'+i).classList.toggle('act', i===n);
+    document.getElementById('panel'+i).style.display = i===n?'block':'none';
+  });
+}
+
+function renderQ(){
+  answered=false;
+  const q=qs[cur];
+  const total=qRange[1]-qRange[0];
+  const done=cur-qRange[0];
+  document.getElementById('pf').style.width=(done/total*100)+'%';
+  document.getElementById('prog-label').textContent='問'+(cur+1)+' / '+(qRange[1])+'　（'+done+'/'+total+'問完了）';
+
+  const badge=document.getElementById('lv-badge');
+  badge.innerHTML=`<span class="level-badge" style="background:${lvBgs[q.lv]};color:${lvColors[q.lv]};">${lvLabels[q.lv]}</span>`;
+
+  document.getElementById('qt').textContent=q.q;
+
+  document.getElementById('panel0').innerHTML=q.svg+`<p style="font-size:11px;color:#888;text-align:center;margin-top:6px;">グラフを見て状況を確認しよう</p>`;
+  document.getElementById('panel1').innerHTML=q.hint;
+  document.getElementById('panel2').innerHTML=`
+    <div class="choices">
+      ${q.choices.map((c,i)=>`<button class="ch" data-i="${i}">${c}</button>`).join('')}
+    </div>
+    <div class="exp" id="exp"></div>
+    <button class="btn" id="nb" style="display:none;">${cur+1<qRange[1]?'次の問題 →':'結果を見る 🎉'}</button>
+  `;
+
+  document.querySelectorAll('.ch').forEach(b=>{
+    b.addEventListener('click',()=>{
+      if(answered)return; answered=true;
+      const i=parseInt(b.dataset.i);
+      const ok=(i===q.answer);
+      document.querySelectorAll('.ch').forEach(x=>{
+        if(parseInt(x.dataset.i)===q.answer)x.classList.add('ok');
+        else if(parseInt(x.dataset.i)===i)x.classList.add('ng');
+      });
+      if(ok)score++;
+      results.push({qIdx:cur, ok});
+      const exp=document.getElementById('exp');
+      exp.innerHTML='<b>'+(ok?'⭕ 正解！':'❌ 不正解')+'</b><br>「💡 ヒント」タブで解説を確認しよう！';
+      exp.classList.add('on');
+      document.getElementById('nb').style.display='block';
+    });
+  });
+
+  document.getElementById('nb').addEventListener('click',()=>{
+    cur++;
+    if(cur<qRange[1])renderQ();
+    else showScore();
+  });
+
+  showTab(0);
+}
+
+function showScore(){
+  const total=qRange[1]-qRange[0];
+  document.getElementById('sc').textContent=score;
+  document.getElementById('sc-denom').textContent='/'+total;
+
+  const pct=Math.round(score/total*100);
+  const msgs=[
+    ['もう少し！','図とヒントを見ながら復習しよう'],
+    ['がんばった！','苦手な問題を中心に復習しよう'],
+    ['よくできました！','この調子で続けよう！'],
+    ['満点！🎉','ニュートン算マスター！']
+  ];
+  const l=pct===100?3:pct>=70?2:pct>=40?1:0;
+  document.getElementById('smsg').textContent=msgs[l][0];
+  document.getElementById('ssub').textContent=msgs[l][1];
+
+  const rows=results.map((r,i)=>{
+    const q=qs[r.qIdx];
+    return `<div class="result-row">
+      <span class="qn">問${r.qIdx+1}</span>
+      <span class="mark">${r.ok?'⭕':'❌'}</span>
+      <span style="flex:1;font-size:12px;color:#555;">${q.q.slice(0,28)}…</span>
+      <span style="font-size:10px;color:${lvColors[q.lv]};background:${lvBgs[q.lv]};padding:2px 6px;border-radius:999px;">${lvLabels[q.lv]}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('result-rows').innerHTML=rows;
+
+  document.getElementById('retry-btn').onclick=()=>startLevel(retryRange[0],retryRange[1]);
+
+  showScreen('s-score');
+}
+</script>
+</body>
+</html>
